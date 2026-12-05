@@ -36,9 +36,6 @@
         async function login(){
             const nutzername = document.getElementById("username").value;
             const passwort = document.getElementById("password").value;
-
-            console.log("Vor dem Fetch");
-
             const res = await fetch("/login", {
                 method: "POST", 
                 headers: {
@@ -50,12 +47,17 @@
                 })
             });
 
-            console.log("Nach dem Fetch");
-
             const data = await res.json();
+
+            // Debug
+            console.log("Data", data);
 
             if(data.success){
                 console.log("Korrekter Benutzer");
+
+                let sessionID = data.sessionID;
+                localStorage.setItem("sessionID", sessionID);
+
                 window.location.href = "/index.html";
             }
             else{

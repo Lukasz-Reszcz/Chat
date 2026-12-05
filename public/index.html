@@ -2,7 +2,7 @@
 <html>
 <body>
 
-<input id="user" placeholder="Nutzername eingeben"> <br>
+<p id="user">Nutzername: </p> <br>
 <input id="input" placeholder="Text eingeben">
 <button onclick="save()">Speichern</button>
 <button onclick="load()">Laden</button>
@@ -13,6 +13,29 @@
 <p id="test"></p>
 
 <script>
+getUser();
+
+async function getUser() {
+    console.log("Get-User Funktion");
+    document.getElementById("user").textContent = "Nuntzername: ";
+    
+    
+    let sessionID = localStorage.getItem("sessionID");
+    let res = await fetch('/getUser', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({"sessionID": sessionID})
+    });
+
+    let user = await res.text();
+    // console.log("Aktueller Nutzer: " + user);
+    console.log("Res", res);
+    console.log("User", user);
+
+    document.getElementById("user").textContent += user;
+}
+
+document.getElementById("user").addEventListener('mouseover', getUser);
 
 async function save() {
     const user = document.getElementById("user").value;
@@ -23,6 +46,8 @@ async function save() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user, nachricht })
     });
+
+    load();
 }
 
 async function load() {
@@ -43,8 +68,6 @@ async function load() {
         nachricht.appendChild(nachrichtText);
         chatbox.appendChild(nachricht);
     }
-
-    
 }
 </script>
 

@@ -7,6 +7,9 @@ const FILE = "data.json";
 const NUTZERFILE = "users.json";
 
 let aktuellerNutzer;
+let aktuelleSessionID = 0;
+const mapSessionNutzer = new Map();
+
 
 app.use(express.json());
 
@@ -18,6 +21,18 @@ app.get('/', (req, res) => {
 
 
 app.use(express.static('public'));
+
+// Den aktuellen Nutzer holen
+app.post('/getUser', (req, res) => {
+    let sessionID = req.body.sessionID;
+    let nutzer = mapSessionNutzer.get(parseInt(sessionID));
+
+    // Debug
+    console.log("Nutzer", sessionID, mapSessionNutzer);
+    console.log("Nutzer_1", nutzer);
+
+    res.send(nutzer);
+})
 
 // Daten speichern
 app.post('/save', (req, res) => {
@@ -34,7 +49,7 @@ app.post('/save', (req, res) => {
     }
 
     databank.push(neuerEintrag);
-    fs.writeFileSync('data.json', JSON.stringify(databank));
+    fs.writeFileSync('data.json', JSON.stringify(databank, null, 2));
 
     res.send('Gespeichert!');
 });
@@ -61,7 +76,17 @@ app.post("/login", (req, res) => {
     for(let i=0; i<NUTZER.length; i++){
         if(nutzername === NUTZER[i].username && passwort === NUTZER[i].passwort){
             aktuellerNutzer = NUTZER[i];
-            return res.send({success: true});
+
+            // SessionID zuweisen
+            // Testweise xxx111 (drei Buchstaben und drei Zahlen)
+            aktuelleSessionID++;
+
+            // Später NutzerID
+            mapSessionNutzer.set(aktuelleSessionID, nutzername); 
+
+            return res.send({"success": true,
+                "sessionID": aktuelleSessionID
+            });
         }
     }
 
@@ -96,12 +121,34 @@ app.post("/nutzerAnlegen", (req, res) => {
 
     NUTZER.push(neuerNutzer);
 
-    fs.writeFileSync("users.json", JSON.stringify(NUTZER));
+    fs.writeFileSync("users.json", JSON.stringify(NUTZER, null, 2));
 
     res.send({ok: true,
         text: "Der Nutzer wurde angelegt"
     })
 })
+
+
+// Funktionen zum Server
+function createSessionID(){
+    if(aktuelleSessionID === "")
+        return "aaa111";
+    let uebertrag = 0;
+    let rest = 0;
+    for(let i=5; i>0; i++){
+        if((i<=5 && i>=3) && (parseInt(aktuelleSessionID[i]) == 9)){
+
+
+            uebertrag = (parseInt(aktuelleSessionID[i])+1)%10;
+            rest = parseInt(aktuelleSessionID[i])+1 - 10*uebertrag;
+            aktuelleSessionID[i] = rest;
+        }
+        if(i<3){
+
+            String.fromCharCode(txt.charCodeAt([2])+1);
+        }
+    }
+}
 
 
 app.listen(5500, () => console.log('Server läuft auf Port 5500'));
